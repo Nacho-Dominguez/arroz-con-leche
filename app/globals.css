@@ -1,0 +1,215 @@
+@import "tailwindcss";
+
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --col: 34rem;
+  --gutter: max(1.25rem, calc((100% - var(--col)) / 2));
+
+  --bg: #fafaf9;
+  --surface: #ffffff;
+  --fg: #141414;
+  --fg-muted: #6f6f6b;
+  --fg-faint: #a3a39e;
+  --border: rgba(0, 0, 0, 0.08);
+  --hover: rgba(0, 0, 0, 0.045);
+  color-scheme: light;
+}
+
+:root.dark {
+  --bg: #141110;
+  --surface: #161616;
+  --fg: #ededec;
+  --fg-muted: #94948f;
+  --fg-faint: #5e5e5a;
+  --border: rgba(255, 255, 255, 0.08);
+  --hover: rgba(255, 255, 255, 0.06);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  font-size: 1rem;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection { background: color-mix(in oklab, var(--fg) 16%, transparent); }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; border-radius: 6px; }
+
+@layer components {
+/* ---------- layout ---------- */
+.col { width: 100%; max-width: calc(var(--col) + 2.5rem); margin-inline: auto; padding-inline: 1.25rem; }
+.muted { color: var(--fg-muted); }
+.faint { color: var(--fg-faint); }
+.label { font-size: 1rem; color: var(--fg); margin-bottom: 1.5rem; }
+.label-muted { color: var(--fg-muted); font-weight: 500; }
+.section { margin-top: 6rem; }
+
+/* prose links: the only underlined thing on the page */
+.link {
+  color: var(--fg);
+  text-decoration: underline;
+  text-decoration-color: var(--border);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  transition: text-decoration-color 150ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .link:hover { text-decoration-color: var(--fg); }
+}
+
+/* ---------- header ---------- */
+.nav-link, .icon-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 8px; color: var(--fg-muted);
+  transition: background-color 150ms ease, color 150ms ease, transform 160ms var(--ease-out);
+}
+.nav-link { padding: 0.25rem 0.5rem; font-size: 0.875rem; }
+.icon-btn { width: 2.25rem; height: 2.25rem; color: var(--fg); }
+.nav-link:active, .icon-btn:active { transform: scale(0.96); }
+@media (hover: hover) and (pointer: fine) {
+  .nav-link:hover { color: var(--fg); }
+  .icon-btn:hover { background: var(--hover); }
+}
+.icon-btn:disabled { opacity: 0.3; pointer-events: none; }
+
+.theme-icon { grid-area: 1 / 1; }
+.icon-btn:has(.theme-icon) { display: grid; place-items: center; }
+.theme-icon.moon { display: none; }
+.dark .theme-icon.sun { display: none; }
+.dark .theme-icon.moon { display: block; }
+
+/* ---------- entrance (short, once, never blocks) ---------- */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.rise { animation: rise 400ms var(--ease-out) both; animation-delay: calc(var(--i, 0) * 50ms); }
+@media (prefers-reduced-motion: reduce) { .rise { animation: none; } }
+  .seen .rise { animation: none; }
+
+/* ---------- hero ---------- */
+.avatar {
+  display: grid; place-items: center; flex: none;
+  width: 3.5rem; height: 3.5rem; border-radius: 999px;
+  object-fit: cover; background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+/* ---------- work strip ---------- */
+.strip {
+  display: flex; gap: 1rem;
+  overflow-x: auto; overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  padding-inline: var(--gutter);
+  scroll-padding-inline: var(--gutter);
+  padding-bottom: 0.75rem;
+  scrollbar-width: none;
+}
+.strip::-webkit-scrollbar { display: none; }
+.strip > * { scroll-snap-align: start; flex: none; width: min(36rem, 84vw); }
+/* trailing space so the last card can snap to the column edge */
+.strip::after { content: ""; flex: none; width: 1px; }
+
+.work-card { display: block; transition: transform 160ms var(--ease-out); }
+.work-card:active { transform: scale(0.99); }
+.work-card-art { transition: filter 200ms ease; }
+@media (hover: hover) and (pointer: fine) {
+  .work-card:hover .work-card-art { filter: brightness(0.97); }
+  :root.dark .work-card:hover .work-card-art { filter: brightness(1.12); }
+  .work-card:hover .work-card-name { text-decoration-color: var(--fg); }
+}
+.work-card-name {
+  text-decoration: underline; text-decoration-color: transparent;
+  text-underline-offset: 3px; text-decoration-thickness: 1px;
+  transition: text-decoration-color 150ms ease;
+}
+
+/* ---------- divided lists (experience, lab) ---------- */
+.row { display: grid; grid-template-columns: 7rem 1fr; gap: 0 1rem; padding: 0.625rem 0; border-top: 1px solid var(--border); }
+.row:first-child { border-top: 0; padding-top: 0; }
+
+/* ---------- placeholder art ---------- */
+.ph {
+  --c: oklch(0.62 0.14 var(--h));
+  position: relative; overflow: hidden; border-radius: 14px;
+  background: color-mix(in oklab, var(--c) 14%, var(--surface));
+  border: 1px solid var(--border);
+}
+:root.dark .ph { background: color-mix(in oklab, var(--c) 18%, #0f0f0f); }
+.ph::before {
+  content: ""; position: absolute; inset: 0;
+  background: radial-gradient(60% 80% at 80% 0%, color-mix(in oklab, var(--c) 34%, transparent), transparent 70%);
+}
+.ph-inner { position: absolute; inset: 0; }
+.ph-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04); }
+.ph-bar, .ph-row, .ph-big, .ph-pill, .ph-col, .ph-circle { display: block; border-radius: 999px; background: color-mix(in oklab, var(--fg) 12%, transparent); }
+.ph-bar { height: 7px; }
+.ph-row { height: 6px; background: color-mix(in oklab, var(--fg) 8%, transparent); }
+.ph-big { height: 18px; width: 70%; margin-top: 8px; background: color-mix(in oklab, var(--fg) 16%, transparent); }
+.ph-pill { height: 18px; width: 100%; background: var(--c); }
+.ph-col { flex: 1; border-radius: 5px 5px 2px 2px; background: color-mix(in oklab, var(--c) 70%, transparent); }
+.ph-circle { width: 22px; height: 22px; background: var(--c); }
+.ph-tile { display: flex; flex-direction: column; }
+
+/* ---------- case study ---------- */
+.cs-wide { width: 100%; max-width: 60rem; margin-inline: auto; padding-inline: 1.25rem; }
+.cs-block { padding: 1.25rem 0; border-top: 1px solid var(--border); }
+.cs-list { list-style: none; display: grid; gap: 0.375rem; }
+.cs-list li { padding-left: 1rem; position: relative; }
+.cs-list li::before { content: ""; position: absolute; left: 0; top: 0.7em; width: 4px; height: 4px; border-radius: 99px; background: var(--fg-faint); }
+
+/* ---------- footer ---------- */
+.pill { font-family: var(--font-geist-mono); font-size: 0.75rem; padding: 0.125rem 0.5rem; border-radius: 999px; background: var(--hover); color: var(--fg-muted); }
+}
+
+/* ---------- view transitions ---------- */
+
+/* Card → case study morph (React <ViewTransition share="morph">) */
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-group(.morph) {
+    animation-duration: 380ms;
+    animation-timing-function: var(--ease-in-out);
+  }
+  ::view-transition-image-pair(.morph) { animation-name: via-blur; }
+}
+@keyframes via-blur { 35% { filter: blur(3px); } }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) { animation: none !important; }
+}
+
+/* Theme reveal. Scoped to .theme-vt so it never hijacks route transitions. */
+@property --reveal-progress { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@keyframes theme-reveal {
+  from { --reveal-progress: 0px; opacity: 0.5; }
+  to { --reveal-progress: var(--reveal-r, 150vmax); opacity: 1; }
+}
+@keyframes theme-defocus { to { filter: blur(8px); } }
+
+:root.theme-vt::view-transition-old(root),
+:root.theme-vt::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+:root.theme-vt::view-transition-old(root) {
+  animation: theme-defocus 400ms var(--ease-out) forwards;
+  background-color: var(--reveal-old-bg, transparent);
+}
+:root.theme-vt::view-transition-new(root) {
+  -webkit-mask-image: radial-gradient(circle at var(--reveal-x, 50%) var(--reveal-y, 50%), #000 calc(var(--reveal-progress) - 160px), transparent var(--reveal-progress));
+  mask-image: radial-gradient(circle at var(--reveal-x, 50%) var(--reveal-y, 50%), #000 calc(var(--reveal-progress) - 160px), transparent var(--reveal-progress));
+  animation: theme-reveal 400ms cubic-bezier(0.65, 0, 0.35, 1) forwards;
+}
+/* named morph pairs shouldn't animate during a theme swap */
+:root.theme-vt::view-transition-group(*) { animation-duration: 0s; }
+:root.theme-vt::view-transition-group(root) { animation-duration: 400ms; }
