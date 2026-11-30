@@ -6,7 +6,7 @@ export const person = {
   initials: "ND",
   headline: "Product designer. I design in Figma and build in the repo.",
   sub: "5+ years designing products. These days I prototype in code, work directly in repos, and set up AI workflows that get an idea in front of people before it becomes a ticket.",
-  location: "Montevideo, UY · UTC-3",
+  location: "Montevideo, UY",
   email: "hello@example.com",
   links: [
     { label: "LinkedIn", href: "https://linkedin.com" },

@@ -41,7 +41,7 @@ export function WorkStrip({ works }: { works: Work[] }) {
           </button>
         </div>
       </div>
-      <div ref={ref} onScroll={onScroll} className="strip mt-3">
+      <div ref={ref} onScroll={onScroll} className="strip mt-6">
         {works.map((w) => (
           <WorkCard key={w.slug} work={w} />
         ))}
